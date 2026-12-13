@@ -91,29 +91,42 @@ export default function ModuleProfile({ namespace, module }) {
         const el = profileContainerRef.current;
         if (!el) return;
 
-        const onClick = (e) => {
-            const a = e.target.closest?.("a");
-            if (!a) return;
+        const absolute = (url) => new URL(url, window.location.href).href;
 
-            const img = a.querySelector("img");
-            if (!img) return;
-
-            const hrefAttr = a.getAttribute("href");
-            const srcAttr = img.getAttribute("src");
-            if (!hrefAttr || !srcAttr) return;
-
-            const href = new URL(hrefAttr, window.location.href).href;
-            const src = new URL(srcAttr, window.location.href).href;
-
-            if (href === src) {
-            e.preventDefault();
-            e.stopPropagation();
-            setModalImageUrl(src);
-            }
+        // Profiles imported from GitHub wrap each image in a link to itself.
+        const isSelfLinked = (img, a) => {
+            const href = a.getAttribute("href");
+            return !!href && absolute(href) === img.src;
         };
 
+        const canExpand = (img) => {
+            if (!img.getAttribute("src")) return false;
+            const a = img.closest("a");
+            if (a) return isSelfLinked(img, a);
+            return img.naturalWidth > img.clientWidth || img.naturalHeight > img.clientHeight;
+        };
+
+        // Checked on hover since an image's shown size changes with the window and <details>.
+        const onPointerOver = (e) => {
+            const img = e.target.closest?.("img");
+            if (img && el.contains(img)) img.classList.toggle("is-expandable", canExpand(img));
+        };
+
+        const onClick = (e) => {
+            const img = e.target.closest?.("img");
+            if (!img || !el.contains(img) || !canExpand(img)) return;
+
+            e.preventDefault();
+            e.stopPropagation();
+            setModalImageUrl(absolute(img.getAttribute("src")));
+        };
+
+        el.addEventListener("pointerover", onPointerOver);
         el.addEventListener("click", onClick, true);
-        return () => el.removeEventListener("click", onClick, true);
+        return () => {
+            el.removeEventListener("pointerover", onPointerOver);
+            el.removeEventListener("click", onClick, true);
+        };
     }, [activeTab, module.ProfileSource]);
 
     // Image modal esc/scroll lock handling.

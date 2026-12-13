@@ -10896,3 +10896,7 @@
     scroll-margin-top: 4rem; 
     position: relative;
 }
+
+.external-source img.is-expandable {
+    cursor: zoom-in;
+}
