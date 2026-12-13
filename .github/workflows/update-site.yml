@@ -12,29 +12,27 @@ jobs:
     name: Build and Push
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
       - name: Setup node
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
-          node-version: 20.x
-      - name: Install Docusaurus
-        run: npm install --global docusaurus-init
-      - run: npm install --global docusaurus
-      - run: npm init docusaurus
-      - run: npm install
+          node-version: 24.x
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
       - name: Generate site
         run: npm run build
       - name: Upload resulting website
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build
           path: build/
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
         with:
           ref: gh-pages
       - run: rm -rf *
       - name: Download website
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: build
       - name: Replace docs
@@ -46,7 +44,7 @@ jobs:
             git commit -m "Update website for ${GITHUB_REF##*/} (${GITHUB_SHA:0:7})"
           fi
       - name: Push docs
-        uses: ad-m/github-push-action@master
+        uses: ad-m/github-push-action@v1.3.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           branch: gh-pages

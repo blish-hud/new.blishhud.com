@@ -12,8 +12,13 @@ const config = {
   url: 'https://blishhud.com',
   baseUrl: '/',
   onBrokenLinks: 'warn',
-  onBrokenMarkdownLinks: 'warn',
   favicon: 'img/favicon.ico',
+
+  markdown: {
+    hooks: {
+      onBrokenMarkdownLinks: 'warn',
+    },
+  },
 
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.
@@ -36,9 +41,8 @@ const config = {
         docs: {
           sidebarPath: require.resolve('./sidebars.js')
         },
-        blog: {
-          showReadingTime: true
-        },
+        // No blog content exists; disabled to avoid generating an empty /blog page.
+        blog: false,
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
         },
