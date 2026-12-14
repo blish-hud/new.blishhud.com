@@ -99,18 +99,14 @@ export default function ModuleProfile({ namespace, module }) {
             return !!href && absolute(href) === img.src;
         };
 
+        // Images linked elsewhere (badges, image buttons) keep their link.
         const canExpand = (img) => {
             if (!img.getAttribute("src")) return false;
             const a = img.closest("a");
-            if (a) return isSelfLinked(img, a);
-            return img.naturalWidth > img.clientWidth || img.naturalHeight > img.clientHeight;
+            return !a || isSelfLinked(img, a);
         };
 
-        // Checked on hover since an image's shown size changes with the window and <details>.
-        const onPointerOver = (e) => {
-            const img = e.target.closest?.("img");
-            if (img && el.contains(img)) img.classList.toggle("is-expandable", canExpand(img));
-        };
+        el.querySelectorAll("img").forEach((img) => img.classList.toggle("is-expandable", canExpand(img)));
 
         const onClick = (e) => {
             const img = e.target.closest?.("img");
@@ -121,12 +117,8 @@ export default function ModuleProfile({ namespace, module }) {
             setModalImageUrl(absolute(img.getAttribute("src")));
         };
 
-        el.addEventListener("pointerover", onPointerOver);
         el.addEventListener("click", onClick, true);
-        return () => {
-            el.removeEventListener("pointerover", onPointerOver);
-            el.removeEventListener("click", onClick, true);
-        };
+        return () => el.removeEventListener("click", onClick, true);
     }, [activeTab, module.ProfileSource]);
 
     // Image modal esc/scroll lock handling.
